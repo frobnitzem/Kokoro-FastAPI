@@ -125,7 +125,8 @@ docker run --device=/dev/kfd --device=/dev/dri -p 8880:8880 ghcr.io/remsky/kokor
         Linux and macOS
         ```bash
         ./start-cpu.sh OR
-        ./start-gpu.sh 
+        ./start-gpu.sh OR
+        ./start-xpu.sh   # Intel GPU (Arc, or Meteor Lake and newer iGPUs)
         ```
 
         Windows

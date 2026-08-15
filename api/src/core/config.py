@@ -1,3 +1,4 @@
+import os
 from importlib.metadata import (
     PackageNotFoundError,
     version as _pkg_version,
@@ -8,9 +9,20 @@ import torch
 from dotenv import dotenv_values
 from pydantic_settings import BaseSettings
 
+_PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+def xpu_available() -> bool:
+    """Whether an Intel GPU is usable through torch's native xpu backend.
+
+    Built into torch since 2.5; the hasattr guard covers older wheels and
+    builds compiled without it.
+    """
+    return hasattr(torch, "xpu") and torch.xpu.is_available()
+
 
 def _read_version() -> str:
-    version_file = Path(__file__).resolve().parents[3] / "VERSION"
+    version_file = _PROJECT_ROOT / "VERSION"
     if version_file.exists():
         return version_file.read_text().strip()
     try:
@@ -34,7 +46,7 @@ class Settings(BaseSettings):
     )
     use_gpu: bool = True  # Whether to use GPU acceleration if available
     device_type: str | None = (
-        None  # Will be auto-detected if None, can be "cuda", "mps", or "cpu"
+        None  # Will be auto-detected if None, can be "cuda", "xpu", "mps", or "cpu"
     )
     allow_local_voice_saving: bool = (
         False  # Whether to allow saving combined voices locally
@@ -91,6 +103,13 @@ class Settings(BaseSettings):
         env_file = ".env"
         extra = "ignore"  # a stale or unrelated key in a user's .env must not stop the server booting
 
+    def model_post_init(self, __context) -> None:
+        # temp_file_dir is read straight from settings by paths.py, so a relative
+        # value lands wherever the process happened to be started from. Anchor it
+        # to the project root instead of the cwd.
+        if not os.path.isabs(self.temp_file_dir):
+            self.temp_file_dir = str(_PROJECT_ROOT / self.temp_file_dir)
+
     def get_device(self) -> str:
         """Get the appropriate device based on settings and availability"""
         if not self.use_gpu:
@@ -104,6 +123,8 @@ class Settings(BaseSettings):
             return "mps"
         elif torch.cuda.is_available():
             return "cuda"
+        elif xpu_available():
+            return "xpu"
         return "cpu"
 
 

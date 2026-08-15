@@ -4,6 +4,14 @@ Notable changes to this project will be documented in this file.
 
 Per-PR attribution and contributor credits are published automatically on the corresponding GitHub release page; this file is the curated, human-readable summary.
 
+## [Unreleased]
+### Added
+- Intel GPU (XPU) support through torch's native `xpu` backend, no `intel-extension-for-pytorch`. Install with the new `xpu` extra (`uv sync --extra xpu`) or run `./start-xpu.sh`. Auto-detected after CUDA, or force it with `DEVICE_TYPE=xpu`. Measured ~2.9x against CPU on an Arrow Lake iGPU.
+
+### Fixed
+- `TEMP_FILE_DIR` resolves against the project root rather than the working directory. A relative default meant web-player downloads landed in `api/api/temp_files` when the server was started from `api/`.
+- `ModelManager` reports the device the model actually loaded on. It hardcoded `cuda` whenever `USE_GPU` was set, so MPS and XPU runs logged the wrong backend.
+
 ## [v0.8.0] - 2026-08-14
 ### Added
 - Multi-speaker input on `/v1/audio/speech` and `/dev/captioned_speech` (#294). Opt in per request with `allow_voice_tags: true`; disable server-wide with `ENABLE_VOICE_TAGS=false`.

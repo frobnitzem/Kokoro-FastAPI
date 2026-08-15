@@ -7,7 +7,7 @@ import torch
 from loguru import logger
 
 from ..core import paths
-from ..core.config import settings
+from ..core.config import settings, xpu_available
 from ..core.model_config import ModelConfig, model_config
 from .base import BaseModelBackend
 from .kokoro_v1 import KokoroV1
@@ -32,7 +32,7 @@ class ModelManager:
 
     def _determine_device(self) -> str:
         """Determine device based on settings."""
-        return "cuda" if settings.use_gpu else "cpu"
+        return settings.get_device()
 
     async def initialize(self) -> None:
         """Initialize Kokoro V1 backend."""
@@ -173,6 +173,8 @@ Model files not found! You need to download the Kokoro V1 model:
                 self._backend = None
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+        elif xpu_available():
+            torch.xpu.empty_cache()
         logger.info("Model unloaded from GPU memory")
 
     @property

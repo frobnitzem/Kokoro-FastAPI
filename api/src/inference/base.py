@@ -6,6 +6,8 @@ from typing import AsyncGenerator, List, Optional, Tuple, Union
 import numpy as np
 import torch
 
+from ..core.config import xpu_available
+
 
 class AudioChunk:
     """Class for audio chunks returned by model backends"""
@@ -125,3 +127,6 @@ class BaseModelBackend(ModelBackend):
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
                 torch.cuda.synchronize()
+            elif xpu_available():
+                torch.xpu.empty_cache()
+                torch.xpu.synchronize()

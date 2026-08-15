@@ -142,6 +142,8 @@ class KokoroV1(BaseModelBackend):
                 self._model = self._model.to(torch.device("mps"))
             elif self._device == "cuda":
                 self._model = self._model.cuda()
+            elif self._device == "xpu":
+                self._model = self._model.to(torch.device("xpu"))
             else:
                 self._model = self._model.cpu()
 
