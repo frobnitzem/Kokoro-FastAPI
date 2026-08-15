@@ -12,6 +12,7 @@ from ..core import paths
 from ..core.config import settings
 from ..core.model_config import model_config
 from ..structures.schemas import WordTimestamp
+from . import width_bucketing
 from .base import AudioChunk, BaseModelBackend
 
 _ESPEAK_TS_SCALE = (
@@ -146,6 +147,8 @@ class KokoroV1(BaseModelBackend):
                 self._model = self._model.to(torch.device("xpu"))
             else:
                 self._model = self._model.cpu()
+
+            width_bucketing.apply(self._model, settings.decoder_width_bucket)
 
             if settings.use_torch_compile:
                 # dynamic=True deliberately: pred_dur decides the decoder's

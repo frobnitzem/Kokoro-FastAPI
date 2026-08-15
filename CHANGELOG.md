@@ -8,6 +8,9 @@ Per-PR attribution and contributor credits are published automatically on the co
 ### Added
 - Intel GPU (XPU) support through torch's native `xpu` backend, no `intel-extension-for-pytorch`. Install with the new `xpu` extra (`uv sync --extra xpu`) or run `./start-xpu.sh`. Auto-detected after CUDA, or force it with `DEVICE_TYPE=xpu`. Measured ~2.9x against CPU on an Arrow Lake iGPU.
 
+- Decoder width bucketing, on by default (`DECODER_WIDTH_BUCKET=32`, set to 1 to disable). The decoder's input width varies per utterance and the first synthesis at any novel width costs ~3s of host-side setup on XPU against ~0.4s warm; rounding the width up to a bucket and trimming the audio back pays that once per bucket instead of once per request. Mean request time 3.10s → 1.14s over twelve novel utterances. See `docs/xpu-latency.md`.
+- `USE_TORCH_COMPILE` (default off) to `torch.compile` the model forward. Worth ~2.7x on a fresh process, nothing against one already serving, and costs 95–190s of startup. Benchmark before enabling.
+
 ### Fixed
 - `TEMP_FILE_DIR` resolves against the project root rather than the working directory. A relative default meant web-player downloads landed in `api/api/temp_files` when the server was started from `api/`.
 - `ModelManager` reports the device the model actually loaded on. It hardcoded `cuda` whenever `USE_GPU` was set, so MPS and XPU runs logged the wrong backend.

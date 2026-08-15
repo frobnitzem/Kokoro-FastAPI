@@ -53,6 +53,12 @@ class Settings(BaseSettings):
     # process, but no measurable win against an already-serving one, so this is
     # off by default and worth benchmarking before turning on. See docs/xpu-latency.md.
     use_torch_compile: bool = False
+    # Round the decoder's input width up to a multiple of this before synthesis,
+    # trimming the extra audio back off. The first call at a novel width costs
+    # ~3s of host-side setup on XPU against ~0.4s warm, and almost every
+    # utterance is a novel width, so bucketing turns a per-request penalty into a
+    # per-bucket one. 1 disables. See docs/xpu-latency.md.
+    decoder_width_bucket: int = 32
     allow_local_voice_saving: bool = (
         False  # Whether to allow saving combined voices locally
     )

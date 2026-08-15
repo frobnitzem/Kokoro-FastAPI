@@ -94,6 +94,8 @@ Names are the field names from `api/src/core/config.py`, uppercased. Unrecognize
 |---|---|---|
 | `USE_GPU` | `true` | Use GPU if one is available |
 | `DEVICE_TYPE` | auto | Force `cuda`, `xpu`, `mps`, or `cpu` |
+| `DECODER_WIDTH_BUCKET` | `32` | Round decoder input width up to a multiple of this, trimming the audio back. Avoids a per-utterance setup cost on novel widths; `1` disables. See [XPU latency](xpu-latency.md) |
+| `USE_TORCH_COMPILE` | `false` | `torch.compile` the model forward. Adds 95–190s to startup; benchmark first |
 | `MODEL_DIR` | `/app/api/src/models` | Where model weights live, container path |
 | `VOICES_DIR` | `/app/api/src/voices/v1_0` | Where voice packs live, container path |
 | `MODEL_REPO_ID` | `hexgrad/Kokoro-82M` | Fallback download source when `MODEL_DIR` is empty |
