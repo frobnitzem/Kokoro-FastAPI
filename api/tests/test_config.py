@@ -73,3 +73,8 @@ def test_cuda_still_wins_over_xpu(monkeypatch):
     monkeypatch.setattr(config_module, "xpu_available", lambda: True)
 
     assert Settings(use_gpu=True).get_device() == "cuda"
+
+
+def test_torch_compile_is_off_by_default():
+    """Enabling it costs ~95s at startup; that has to be a deliberate choice."""
+    assert Settings().use_torch_compile is False

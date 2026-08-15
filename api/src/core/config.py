@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     device_type: str | None = (
         None  # Will be auto-detected if None, can be "cuda", "xpu", "mps", or "cpu"
     )
+    # torch.compile the model forward. Costs ~95s at startup on XPU with a warm
+    # inductor cache, ~190s cold. Measured 2.7x on novel text in a fresh
+    # process, but no measurable win against an already-serving one, so this is
+    # off by default and worth benchmarking before turning on. See docs/xpu-latency.md.
+    use_torch_compile: bool = False
     allow_local_voice_saving: bool = (
         False  # Whether to allow saving combined voices locally
     )

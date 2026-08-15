@@ -147,6 +147,16 @@ class KokoroV1(BaseModelBackend):
             else:
                 self._model = self._model.cpu()
 
+            if settings.use_torch_compile:
+                # dynamic=True deliberately: pred_dur decides the decoder's
+                # shape, so every distinct utterance is a distinct shape. Static
+                # compilation would recompile per request and be far worse than
+                # eager.
+                logger.info("Compiling model forward (first synthesis will be slow)")
+                self._model.forward_with_tokens = torch.compile(
+                    self._model.forward_with_tokens, dynamic=True
+                )
+
         except FileNotFoundError:
             raise
         except Exception as e:
