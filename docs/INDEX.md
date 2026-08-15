@@ -14,5 +14,6 @@
 
 ### Internals
 - [Streaming Audio Writer](internals/streaming-audio-writer.md)
+- [XPU Latency](xpu-latency.md)
 - [ESpeak-NG Setup Fix](internals/espeak-setup-fix.md)
 - [Opus Decoding](internals/opus-decoding.md)
