@@ -1,6 +1,6 @@
 # Configuration
 
-*Last updated: 2026-08-11*
+*Last updated: 2026-08-15*
 
 ## Docker Compose
 
@@ -93,7 +93,7 @@ Names are the field names from `api/src/core/config.py`, uppercased. Unrecognize
 | Variable | Default | |
 |---|---|---|
 | `USE_GPU` | `true` | Use GPU if one is available |
-| `DEVICE_TYPE` | auto | Force `cuda`, `mps`, or `cpu` |
+| `DEVICE_TYPE` | auto | Force `cuda`, `xpu`, `mps`, or `cpu` |
 | `MODEL_DIR` | `/app/api/src/models` | Where model weights live, container path |
 | `VOICES_DIR` | `/app/api/src/voices/v1_0` | Where voice packs live, container path |
 | `MODEL_REPO_ID` | `hexgrad/Kokoro-82M` | Fallback download source when `MODEL_DIR` is empty |
@@ -172,7 +172,8 @@ Linux and macOS
 ```bash
 export API_LOG_LEVEL=WARNING
 ./start-cpu.sh OR
-./start-gpu.sh
+./start-gpu.sh OR
+./start-xpu.sh
 ```
 
 Windows
